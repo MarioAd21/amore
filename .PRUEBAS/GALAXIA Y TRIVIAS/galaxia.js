@@ -90,24 +90,42 @@ animationLoop();
 function travelToPlanet(ref) {
     ref.isActive = false;
     const cometaVisual = document.getElementById('cometa');
-    if (cometaVisual) cometaVisual.style.display = "none";
+    
+    // 🚀 SOLUCIÓN: Usamos JS nativo para desvanecerlo y así 
+    // le ganamos a la animación de vuelo que lo está bloqueando.
+    if (cometaVisual && cometaVisual.style.display !== "none") {
+        cometaVisual.style.pointerEvents = "none";
+        
+        // Obtenemos su opacidad exacta en este instante y la bajamos a 0
+        const opacidadActual = window.getComputedStyle(cometaVisual).opacity;
+        const animacionFade = cometaVisual.animate(
+            [
+                { opacity: opacidadActual }, 
+                { opacity: 0 }
+            ], 
+            { duration: 800, fill: "forwards" }
+        );
+
+        animacionFade.onfinish = () => {
+            cometaVisual.style.display = "none";
+            animacionFade.cancel(); // Limpiamos el efecto para que el próximo cometa nazca bien
+        };
+    }
 
     universeContainer.style.transformOrigin = `calc(50% + ${ref.posX}px) calc(50% + ${ref.posY}px)`;
     universeContainer.style.transform = "scale(6)";
     universeContainer.style.opacity = "0.4";
     
     setTimeout(() => { 
-        // 🚀 SOLUCIÓN: Si es 2016, llamamos a tu trivia actual. 
         if (ref.year === 2016) {
             if (typeof showTrivia === "function") {
                 showTrivia(ref);
             } else {
                 console.error("No se encontró la función showTrivia");
                 resetUniverse();
-                ref.isActive = true; // Si falla, que vuelva a girar
+                ref.isActive = true; 
             }
         } else {
-            // Del 2017 en adelante, busca los archivos externos
             cargarMinijuego(ref);
         }
     }, 1000);

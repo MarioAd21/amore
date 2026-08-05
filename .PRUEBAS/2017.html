@@ -28,9 +28,14 @@
 
         @media (max-width: 480px) {
             :root {
+<<<<<<< HEAD
                 --tamano-casilla: 28px; 
                 /* 16px estricto para evitar el zoom en iOS/Android */
                 --fuente-casilla: 16px; 
+=======
+                --tamano-casilla: 26px; 
+                --fuente-casilla: 0.9rem;
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
             }
         }
 
@@ -115,20 +120,45 @@
         .texto-pista { font-size: 1.1rem; line-height: 1.4; text-shadow: 0 2px 4px rgba(0,0,0,0.8); font-weight: 300; }
 
         .zona-tablero {
+<<<<<<< HEAD
             flex-grow: 1; overflow-y: auto; overflow-x: hidden; 
             padding: 40px 0; position: relative; width: 100%;
             scrollbar-width: none; 
+=======
+            flex-grow: 1; 
+            overflow-y: auto; 
+            overflow-x: hidden; 
+            padding: 30px 0; 
+            position: relative;
+            width: 100%;
+            scrollbar-width: none; 
+        }
+        
+        .zona-tablero::-webkit-scrollbar {
+            display: none; 
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
         }
         .zona-tablero::-webkit-scrollbar { display: none; }
 
         .fila-palabra {
+<<<<<<< HEAD
             position: relative; width: 100%; height: var(--tamano-casilla); 
             margin-bottom: 12px; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
             cursor: pointer; opacity: 0.5; filter: grayscale(80%);
+=======
+            position: relative;
+            width: 100%;
+            height: var(--tamano-casilla); 
+            margin-bottom: 8px;
+            transition: 0.3s; 
+            cursor: pointer;
+            opacity: 0.4;
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
         }
         .fila-activa { opacity: 1; transform: scale(1.03); z-index: 5; filter: grayscale(0%); }
         
         .casilla-input {
+<<<<<<< HEAD
             position: absolute; top: 0; width: var(--tamano-casilla); height: var(--tamano-casilla); 
             left: calc(50% + (var(--offset) * (var(--tamano-casilla) + 2px)));
             transform: translateX(-50%); text-align: center; font-size: var(--fuente-casilla); 
@@ -137,6 +167,27 @@
             border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; 
             outline: none; transition: 0.3s; pointer-events: none;
             box-sizing: border-box; padding: 0; backdrop-filter: blur(4px);
+=======
+            position: absolute;
+            top: 0;
+            width: var(--tamano-casilla); 
+            height: var(--tamano-casilla); 
+            left: calc(50% + (var(--offset) * var(--tamano-casilla)));
+            transform: translateX(-50%); 
+            text-align: center; 
+            font-size: var(--fuente-casilla); 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            background: rgba(255, 255, 255, 0.9); 
+            color: #000;
+            border: 2px solid #555; 
+            border-radius: 6px; 
+            outline: none; 
+            transition: 0.2s; 
+            pointer-events: none;
+            box-sizing: border-box;
+            padding: 0; 
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
         }
         
         .casilla-activa { 
@@ -226,19 +277,26 @@
         crearEstrellas();
 
         const palabrasData = [
-            { palabra: "TEAMO", letraClaveIndex: 0, pista: "Lo que te digo cada día (y a veces te lo envío en un cometa)." },
+            { palabra: "TEAMO", letraClaveIndex: 0, pista: "Lo que te digo cada vez que te veo." },
             { palabra: "DIEZ", letraClaveIndex: 2, pista: "La cantidad de años de luz y amor que llevamos orbitando juntos." },
             { palabra: "BARBARA", letraClaveIndex: 1, pista: "El nombre de la mujer más hermosa de toda esta galaxia." },
             { palabra: "MAXIMILIANO", letraClaveIndex: 0, pista: "Un nombre que llena nuestra vida de alegría inmensa." },
+<<<<<<< HEAD
             { palabra: "CORAZON", letraClaveIndex: 1, pista: "El motor que impulsa este viaje estelar." },
             { palabra: "MAGIA", letraClaveIndex: 0, pista: "Lo que sentí aquella primera vez al conocerte." },
             { palabra: "HIJO", letraClaveIndex: 1, pista: "Nuestro pedacito de cielo y el mayor tesoro que tenemos." },
             { palabra: "CASA", letraClaveIndex: 0, pista: "Nuestro gran sueño, el refugio que algún día construiremos." },
+=======
+            { palabra: "CORAZON", letraClaveIndex: 1, pista: "El motor que impulsa este viaje de 10 años." },
+            { palabra: "MAGIA", letraClaveIndex: 0, pista: "Lo que siento cada vez que te veo." },
+            { palabra: "HIJO", letraClaveIndex: 1, pista: "Nuestro pedacito de cielo y el mayor tesoro que tenemos." },
+            { palabra: "CASA", letraClaveIndex: 0, pista: "Nuestro gran sueño y refugio que algún día tendremos para vivir juntos." },
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
             { palabra: "INFINITO", letraClaveIndex: 0, pista: "El tamaño exacto y la medida de lo que siento por ti." },
             { palabra: "RECUERDOS", letraClaveIndex: 1, pista: "Lo que estamos coleccionando año tras año en estos planetas." },
-            { palabra: "PLAYA", letraClaveIndex: 1, pista: "El destino inolvidable de nuestro primer viaje." },
+            { palabra: "PLAYA", letraClaveIndex: 1, pista: "El destino que tenemos cada vez que vamos a caburgua." },
             { palabra: "NOVIEMBRE", letraClaveIndex: 1, pista: "El mes exacto en el que todo nuestro universo comenzó a brillar." },
-            { palabra: "BELLA", letraClaveIndex: 1, pista: "La forma en la que te veo cada vez que me pierdo en tus ojos." },
+            { palabra: "BELLA", letraClaveIndex: 1, pista: "Siempre te encuentro .... cada vez que te veo." },
             { palabra: "MICRO", letraClaveIndex: 3, pista: "El lugar exacto donde los nervios se transformaron en nuestro primer 'sí'." },
             { palabra: "AMORE", letraClaveIndex: 4, pista: "El título de esta historia." },
             { palabra: "BESOS", letraClaveIndex: 2, pista: "La mejor manera de decirte todo lo que siento sin usar palabras." },
@@ -265,6 +323,10 @@
                 for(let i = 0; i < item.palabra.length; i++){
                     const esClave = (i === item.letraClaveIndex) ? 'es-clave' : '';
                     let offset = i - item.letraClaveIndex;
+<<<<<<< HEAD
+=======
+                    
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                     htmlTablero += `<input style="--offset: ${offset};" type="text" maxlength="1" class="casilla-input ${esClave}" value="" data-letra="${item.palabra[i]}" data-fila="${index}" data-col="${i}">`;
                 }
                 htmlTablero += `</div>`;
@@ -369,6 +431,7 @@
                     }
                 }
 
+<<<<<<< HEAD
                 if (filasResueltas.size < palabrasData.length) {
                     let siguienteFila = -1;
                     for (let i = filaIndex + 1; i < palabrasData.length; i++) {
@@ -387,6 +450,35 @@
                         setTimeout(() => { seleccionarFila(siguienteFila); }, 350); 
                     }
                 }
+=======
+                // Salto automático infalible
+                if (filasResueltas.size < palabrasData.length) {
+                    let siguienteFila = -1;
+                    
+                    for (let i = filaIndex + 1; i < palabrasData.length; i++) {
+                        if (!filasResueltas.has(i)) {
+                            siguienteFila = i;
+                            break;
+                        }
+                    }
+                    
+                    if (siguienteFila === -1) {
+                        for (let i = 0; i < filaIndex; i++) {
+                            if (!filasResueltas.has(i)) {
+                                siguienteFila = i;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (siguienteFila !== -1) {
+                        setTimeout(() => {
+                            seleccionarFila(siguienteFila); 
+                        }, 350); 
+                    }
+                }
+                
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                 verificarVictoria(); 
             } else {
                 for(let i = inputs.length - 1; i >= 0; i--) {
@@ -412,13 +504,27 @@
 
             for (let target of inputsPendientes) {
                 if (envios.length >= 2) break;
+<<<<<<< HEAD
                 let letraNecesitada = target.dataset.letra;
+=======
+                
+                let letraNecesitada = target.dataset.letra;
+                
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                 let inputOrigenMatch = inputsOrigen.find((inp, idx) => 
                     inp.dataset.letra === letraNecesitada && !origenesUsados.has(idx)
                 );
 
                 if (inputOrigenMatch) {
+<<<<<<< HEAD
                     envios.push({ origen: inputOrigenMatch, destino: target, letra: letraNecesitada });
+=======
+                    envios.push({
+                        origen: inputOrigenMatch,
+                        destino: target,
+                        letra: letraNecesitada
+                    });
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                     origenesUsados.add(inputsOrigen.indexOf(inputOrigenMatch));
                 }
             }
@@ -428,7 +534,15 @@
                     if (envios.length >= 2) break;
                     if (!envios.find(e => e.destino === target)) {
                         let randomOrigin = inputsOrigen.find((inp, idx) => !origenesUsados.has(idx)) || inputsOrigen[0];
+<<<<<<< HEAD
                         envios.push({ origen: randomOrigin, destino: target, letra: target.dataset.letra });
+=======
+                        envios.push({
+                            origen: randomOrigin,
+                            destino: target,
+                            letra: target.dataset.letra 
+                        });
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                         origenesUsados.add(inputsOrigen.indexOf(randomOrigin));
                     }
                 }
@@ -444,6 +558,10 @@
 
                     const origenX = origenRect.left - tableroRect.left + zonaTablero.scrollLeft;
                     const origenY = origenRect.top - tableroRect.top + zonaTablero.scrollTop;
+<<<<<<< HEAD
+=======
+
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                     const targetX = targetRect.left - tableroRect.left + zonaTablero.scrollLeft;
                     const targetY = targetRect.top - tableroRect.top + zonaTablero.scrollTop;
 
@@ -465,7 +583,13 @@
                         envio.destino.value = envio.letra;
                         envio.destino.classList.remove('casilla-error', 'casilla-activa');
                         envio.destino.classList.add('casilla-pista-cruzada', 'casilla-correcta');
+<<<<<<< HEAD
                         flyer.remove();
+=======
+                        
+                        flyer.remove();
+
+>>>>>>> 0ae19bd78c273a9cbe14a5121f3545670dd7c574
                         const targetFilaIdx = parseInt(envio.destino.dataset.fila);
                         chequearFilaCompletadaSilenciosa(targetFilaIdx);
                     }, 1800); 
