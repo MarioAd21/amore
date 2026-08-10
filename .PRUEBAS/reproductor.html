@@ -3,26 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reproductor Aniversario - Controles Centrados</title>
+  <title>Reproductor Aniversario Ultra Compacto</title>
   <style>
     body {
-      background-color: #2b2b2b;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
+      background-color: #121212;
       margin: 0;
+      height: 100vh;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
     }
 
-    /* --- Escena y Contenedor 3D --- */
+    /* --- Contenedor Flotante Esquina --- */
+    .widget-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    /* --- Botón Minimizado: Portada Giratoria --- */
+    .mini-album-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      background: #000;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+      overflow: hidden;
+      transform: scale(0);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+      z-index: 1005;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-album-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      animation: spin 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .widget-container.is-playing .mini-album-btn img {
+      animation-play-state: running;
+    }
+
+    .widget-container.is-minimized .mini-album-btn {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* --- Escena del Reproductor Principal --- */
     .scene {
-      perspective: 1200px;
-      width: 380px;
-      height: 520px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      perspective: 1000px;
+      width: 220px;
+      height: 330px;
+      transform-origin: bottom right;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    }
+
+    .widget-container.is-minimized .scene {
+      transform: scale(0.1) translate(100px, 100px);
+      opacity: 0;
+      pointer-events: none;
     }
 
     .player-body {
@@ -32,283 +90,410 @@
       transform-style: preserve-3d;
     }
 
-    /* --- Contenido Interno --- */
-    .inner-content {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: #1a1a1a;
-      border-radius: 8px;
-      box-shadow: 0 25px 50px rgba(0,0,0,0.7);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* --- Lista de Reproducción --- */
-    .playlist-section {
-      flex: 1;
-      padding: 40px 35px 15px 35px;
-      border-bottom: 1px solid #2a2a2a;
-      background: #1e1e1e;
-      overflow-y: auto;
-    }
-
-    .playlist-section h4 {
-      margin: 0 0 20px 0;
-      font-size: 13px;
-      color: #e0e0e0;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      font-weight: 700;
-    }
-
-    .playlist {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      font-size: 14px;
-    }
-
-    .playlist li {
-      margin-bottom: 18px;
-      cursor: pointer;
-      color: #999;
-      transition: color 0.2s ease;
-      font-weight: 400;
-    }
-
-    .playlist li:hover, .playlist li.active {
-      color: #fff;
-    }
-
-    /* --- Controles --- */
-    .controls-section {
-      padding: 15px 35px 20px 35px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      background: #1a1a1a;
-    }
-
-    .botones-reproduccion {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px; 
-      margin-bottom: 2px;
-    }
-
-    .control-btn {
-      background: #fff;
-      color: #111;
-      border: none;
-      border-radius: 50%;
-      width: 42px;
-      height: 42px;
-      font-size: 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      padding: 0; /* Reseteamos padding nativo */
-    }
-
-    .control-btn:hover {
-      transform: scale(1.08);
-      background: #f0f0f0;
-    }
-
-    .control-btn.active {
-      background: #555;
-      color: #fff;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
-    }
-
-    #play-pause-btn {
-      width: 50px;
-      height: 50px;
-      font-size: 18px;
-    }
-
-    /* --- Centrado Óptico de Íconos --- */
-    /* Empuja el ícono de play ligeramente a la derecha */
-    .icon-play {
-      display: inline-block;
-      transform: translateX(2px);
-    }
-    
-    /* Asegura que la pausa esté perfectamente en el medio */
-    .icon-pause {
-      display: inline-block;
-      transform: translateX(0px);
-      letter-spacing: -1px; /* Compensa la separación natural del símbolo */
-    }
-
-    /* Ajusta el ícono de aleatorio/azar para que no se vea caído o subido */
-    .icon-shuffle {
-      display: inline-block;
-      transform: translateY(-1px);
-    }
-
-    /* Ajuste fino para el bucle */
-    .icon-loop {
-      display: inline-block;
-      transform: translateY(-1px);
-    }
-
-    /* --- Barras --- */
-    .slider-group {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .time-slider-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      gap: 10px;
-    }
-
-    .time-label {
-      font-size: 11px;
-      color: #777;
-      font-family: monospace;
-      min-width: 32px;
-      text-align: center;
-    }
-
-    input[type="range"] {
-      flex: 1;
-      cursor: pointer;
-      height: 4px;
-      background: #333;
-      border-radius: 2px;
-      outline: none;
-      -webkit-appearance: none;
-      transition: background 0.2s;
-      margin: 0;
-    }
-
-    input[type="range"]:hover {
-      background: #444;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 12px; 
-      height: 12px;
-      background: #fff;
-      border-radius: 50%;
-      box-shadow: 0 0 5px rgba(0,0,0,0.5);
-    }
-
-    /* --- Puertas Frontales --- */
+    /* --- Tapas de Regalo --- */
     .door {
       position: absolute;
       top: 0;
       width: 50%;
       height: 100%;
-      background: #111418;
-      border: 3px solid #fff;
+      background: #181b20;
+      border: 1px solid rgba(255,255,255,0.4);
       box-sizing: border-box;
-      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease 0.6s;
       cursor: pointer;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       align-items: center;
-      color: rgba(255, 255, 255, 0.3);
-      font-size: 14px;
-      letter-spacing: 4px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 10px;
+      letter-spacing: 2px;
       transform: translateZ(2px);
     }
 
     .door-left {
       left: 0;
       transform-origin: left center;
-      border-right: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px 0 0 8px;
+      border-radius: 10px 0 0 10px;
       justify-content: flex-end;
-      padding-right: 15px;
+      padding-right: 6px;
     }
 
     .door-right {
       right: 0;
       transform-origin: right center;
-      border-left: 1px solid rgba(0,0,0,0.8);
-      border-radius: 0 8px 8px 0;
+      border-radius: 0 10px 10px 0;
       justify-content: flex-start;
-      padding-left: 15px;
+      padding-left: 6px;
     }
 
-    .player-body.open .door-left {
-      transform: rotateY(-130deg) translateZ(2px);
+    .player-body.gift-opened .door-left {
+      transform: rotateY(-140deg) translateZ(2px);
+      opacity: 0;
+      pointer-events: none;
     }
 
-    .player-body.open .door-right {
-      transform: rotateY(130deg) translateZ(2px);
+    .player-body.gift-opened .door-right {
+      transform: rotateY(140deg) translateZ(2px);
+      opacity: 0;
+      pointer-events: none;
     }
-    
-    .door:hover {
-      color: rgba(255, 255, 255, 0.6);
-      background: #181c22;
+
+    .player-body.gift-removed .door {
+      display: none !important;
+    }
+
+    /* --- Display Interno --- */
+    .inner-content {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #161616;
+      border-radius: 10px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Portada / Header */
+    .cover-header {
+      position: relative;
+      height: 95px;
+      width: 100%;
+      background: #222;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .cover-bg {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.6;
+      filter: blur(2px);
+    }
+
+    .cover-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(to top, rgba(22,22,22,1) 10%, rgba(0,0,0,0.2) 100%);
+    }
+
+    .song-details {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .current-album-art {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: cover;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .song-text {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .song-title {
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .song-artist {
+      font-size: 9px;
+      color: #aaa;
+      margin: 2px 0 0 0;
+    }
+
+    .minimize-btn {
+      background: rgba(0,0,0,0.4);
+      border: none;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.2s;
+    }
+
+    .minimize-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .minimize-btn svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* Playlist */
+    .playlist-section {
+      flex: 1;
+      padding: 6px 10px;
+      background: #181818;
+      overflow-y: auto;
+    }
+
+    .playlist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 10px;
+    }
+
+    .playlist li {
+      padding: 5px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #888;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .playlist li:hover {
+      background: rgba(255,255,255,0.05);
+      color: #ccc;
+    }
+
+    .playlist li.active {
+      color: #fff;
+      font-weight: bold;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Controles */
+    .controls-section {
+      padding: 8px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: #111;
+    }
+
+    .botones-reproduccion {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px; /* Reducido para encajar los nuevos botones */
+      width: 100%;
+    }
+
+    .control-btn {
+      background: transparent;
+      color: #aaa;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: transform 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .control-btn:hover {
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .control-btn.active {
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Botón de Play Principal */
+    #play-pause-btn {
+      background: #fff;
+      color: #111;
+      width: 32px;
+      height: 32px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    #play-pause-btn:hover {
+      color: #111;
+      transform: scale(1.08);
+      background: #eee;
+    }
+
+    .control-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    #play-pause-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Barras */
+    .slider-group {
+      width: 100%;
+    }
+
+    .time-slider-container {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .time-label {
+      font-size: 8px;
+      color: #666;
+      font-family: monospace;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+      height: 2px;
+      background: #333;
+      border-radius: 2px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border-radius: 50%;
     }
   </style>
 </head>
 <body>
 
-  <div class="scene">
-    <div class="player-body" id="player-container">
-      
-      <div class="inner-content">
-        <!-- Lista de Reproducción -->
-        <div class="playlist-section">
-          <h4>Playlist</h4>
-          <ul class="playlist">
-            <li class="active">1. Nuestra historia (2016)</li>
-            <li>2. 10 hermosos años</li>
-            <li>3. Canción de aniversario</li>
-          </ul>
-        </div>
+  <div class="widget-container" id="widget-container">
+    
+    <!-- Portada Giratoria al estar Minimizado -->
+    <button class="mini-album-btn" id="mini-album-btn" title="Mostrar reproductor">
+      <img id="mini-cover-img" src="https://picsum.photos/id/1025/200/200" alt="Portada mini">
+    </button>
 
-        <!-- Controles -->
-        <div class="controls-section">
-          <div class="botones-reproduccion">
-            <!-- Botón Aleatorio (Azar) -->
-            <button id="shuffle-btn" class="control-btn" title="Aleatorio"><span class="icon-shuffle">⇄</span></button>
-            <!-- Botón Central Unificado -->
-            <button id="play-pause-btn" class="control-btn" title="Reproducir"><span class="icon-play">▶</span></button>
-            <!-- Botón Bucle -->
-            <button id="loop-btn" class="control-btn" title="Bucle"><span class="icon-loop">⟳</span></button>
-          </div>
+    <!-- Reproductor 3D Compacto -->
+    <div class="scene">
+      <div class="player-body" id="player-container">
+        
+        <!-- Tapas de Regalo (Apertura Única) -->
+        <div class="door door-left" id="door-left">REG</div>
+        <div class="door door-right" id="door-right">ALO</div>
 
-          <div class="slider-group">
-            <div class="time-slider-container">
-              <span id="current-time" class="time-label">0:00</span>
-              <input type="range" id="progress-bar" value="0" min="0" step="1">
-              <span id="total-time" class="time-label">0:00</span>
+        <!-- Display Interno -->
+        <div class="inner-content">
+          
+          <!-- Encabezado con Portada y Botón Minimizar -->
+          <div class="cover-header">
+            <img class="cover-bg" id="cover-bg" src="https://picsum.photos/id/1025/200/200" alt="Fondo">
+            <div class="cover-overlay"></div>
+            
+            <div class="song-details">
+              <img class="current-album-art" id="current-album-art" src="https://picsum.photos/id/1025/200/200" alt="Portada">
+              <div class="song-text">
+                <p class="song-title" id="song-title">1. Nuestra historia (2016)</p>
+                <p class="song-artist">Bárbara y yo - 10° Aniversario</p>
+              </div>
+              <button class="minimize-btn" id="minimize-btn" title="Minimizar">
+                <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+              </button>
             </div>
           </div>
 
-          <div class="slider-group">
-            <div class="time-slider-container">
-              <span class="time-label" style="font-size: 13px;">🔈</span>
-              <input type="range" id="volume-bar" value="1" min="0" max="1" step="0.01">
-              <span class="time-label" style="font-size: 13px;">🔊</span>
+          <!-- Playlist -->
+          <div class="playlist-section">
+            <ul class="playlist" id="playlist">
+              <li class="active" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" data-cover="https://picsum.photos/id/1025/200/200" data-title="1. Nuestra historia (2016)">1. Nuestra historia (2016)</li>
+              <li data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" data-cover="https://picsum.photos/id/1062/200/200" data-title="2. 10 hermosos años">2. 10 hermosos años</li>
+              <li data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" data-cover="https://picsum.photos/id/1084/200/200" data-title="3. Canción de aniversario">3. Canción de aniversario</li>
+            </ul>
+          </div>
+
+          <!-- Controles Actualizados -->
+          <div class="controls-section">
+            <div class="botones-reproduccion">
+              <!-- Botón Aleatorio -->
+              <button id="shuffle-btn" class="control-btn" title="Aleatorio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>
+                </svg>
+              </button>
+
+              <!-- Botón Anterior -->
+              <button id="prev-btn" class="control-btn" title="Anterior">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+
+              <!-- Botón Play / Pausa -->
+              <button id="play-pause-btn" class="control-btn" title="Reproducir">
+                <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+
+              <!-- Botón Siguiente -->
+              <button id="next-btn" class="control-btn" title="Siguiente">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+
+              <!-- Botón Bucle -->
+              <button id="loop-btn" class="control-btn" title="Bucle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                </svg>
+              </button>
+
+              <!-- Botón Volumen -->
+              <button id="volume-btn" class="control-btn" title="Silenciar / Activar sonido">
+                <svg id="volume-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              </button>
+            </div>
+
+            <!-- Progreso de Canción -->
+            <div class="slider-group">
+              <div class="time-slider-container">
+                <span id="current-time" class="time-label">0:00</span>
+                <input type="range" id="progress-bar" value="0" min="0" step="1">
+                <span id="total-time" class="time-label">0:00</span>
+              </div>
+            </div>
+
+            <!-- Control Deslizante de Nivel de Volumen -->
+            <div class="slider-group">
+              <div class="time-slider-container">
+                <span class="time-label">-</span>
+                <input type="range" id="volume-bar" value="1" min="0" max="1" step="0.01">
+                <span class="time-label">+</span>
+              </div>
             </div>
           </div>
+
         </div>
+
       </div>
-
-      <!-- Tapas Principales -->
-      <div class="door door-left" id="door-left">ABR</div>
-      <div class="door door-right" id="door-right">IR</div>
-
     </div>
   </div>
 
@@ -316,32 +501,126 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const container = document.getElementById("player-container");
+      const widgetContainer = document.getElementById("widget-container");
+      const playerContainer = document.getElementById("player-container");
       const doorLeft = document.getElementById("door-left");
       const doorRight = document.getElementById("door-right");
       
-      const audio = document.getElementById("audio-track");
+      const minimizeBtn = document.getElementById("minimize-btn");
+      const miniAlbumBtn = document.getElementById("mini-album-btn");
       
+      const audio = document.getElementById("audio-track");
       const playPauseBtn = document.getElementById("play-pause-btn");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
       const loopBtn = document.getElementById("loop-btn");
       const shuffleBtn = document.getElementById("shuffle-btn");
+      const volumeBtn = document.getElementById("volume-btn");
+      const volumeIcon = document.getElementById("volume-icon");
       
       const progressBar = document.getElementById("progress-bar");
       const volumeBar = document.getElementById("volume-bar");
       const currentTimeEl = document.getElementById("current-time");
       const totalTimeEl = document.getElementById("total-time");
+      
+      const playlistItems = document.querySelectorAll("#playlist li");
+      const songTitleEl = document.getElementById("song-title");
+      const currentAlbumArt = document.getElementById("current-album-art");
+      const coverBg = document.getElementById("cover-bg");
+      const miniCoverImg = document.getElementById("mini-cover-img");
 
-      const formatTime = (seconds) => {
-        if (isNaN(seconds)) return "0:00";
-        const m = Math.floor(seconds / 60);
-        const s = Math.floor(seconds % 60);
-        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      // Iconos SVG 
+      const playSvg = `<path d="M8 5v14l11-7z"/>`;
+      const pauseSvg = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
+      const volumeHighSvg = `<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>`;
+      const volumeMuteSvg = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>`;
+
+      let currentIndex = 0;
+      let isShuffle = false;
+
+      // --- APERTURA ÚNICA ---
+      let giftOpened = false;
+      const openGift = () => {
+        if (!giftOpened) {
+          giftOpened = true;
+          playerContainer.classList.add("gift-opened");
+          setTimeout(() => {
+            playerContainer.classList.add("gift-removed");
+          }, 1400);
+        }
       };
 
-      const toggleDoors = () => container.classList.toggle("open");
-      doorLeft.addEventListener("click", toggleDoors);
-      doorRight.addEventListener("click", toggleDoors);
-      
+      doorLeft.addEventListener("click", openGift);
+      doorRight.addEventListener("click", openGift);
+
+      // --- MINIMIZAR ---
+      minimizeBtn.addEventListener("click", () => {
+        widgetContainer.classList.add("is-minimized");
+      });
+
+      miniAlbumBtn.addEventListener("click", () => {
+        widgetContainer.classList.remove("is-minimized");
+      });
+
+      // --- LÓGICA DE CANCIONES (Cargar, Siguiente, Anterior) ---
+      const loadSong = (index) => {
+        playlistItems.forEach(i => i.classList.remove("active"));
+        const item = playlistItems[index];
+        item.classList.add("active");
+
+        const src = item.getAttribute("data-src");
+        const cover = item.getAttribute("data-cover");
+        const title = item.getAttribute("data-title");
+
+        audio.src = src;
+        songTitleEl.textContent = title;
+        currentAlbumArt.src = cover;
+        coverBg.src = cover;
+        miniCoverImg.src = cover;
+      };
+
+      const playNext = () => {
+        if (isShuffle) {
+          currentIndex = Math.floor(Math.random() * playlistItems.length);
+        } else {
+          currentIndex = (currentIndex + 1) % playlistItems.length;
+        }
+        loadSong(currentIndex);
+        audio.play();
+      };
+
+      const playPrev = () => {
+        if (isShuffle) {
+          currentIndex = Math.floor(Math.random() * playlistItems.length);
+        } else {
+          currentIndex = (currentIndex - 1 + playlistItems.length) % playlistItems.length;
+        }
+        loadSong(currentIndex);
+        audio.play();
+      };
+
+      // Click en la playlist
+      playlistItems.forEach((item, index) => {
+        item.addEventListener("click", () => {
+          currentIndex = index;
+          loadSong(currentIndex);
+          audio.play();
+        });
+      });
+
+      // Botones Siguiente y Anterior
+      nextBtn.addEventListener("click", playNext);
+      prevBtn.addEventListener("click", playPrev);
+
+      // Auto-avanzar cuando termina la canción
+      audio.addEventListener("ended", () => {
+        // Si el bucle del audio no está activo, pasar a la siguiente
+        if (!audio.loop) {
+          playNext();
+        }
+      });
+
+      // --- CONTROLES DE AUDIO BÁSICOS ---
       playPauseBtn.addEventListener("click", () => {
         if (audio.paused) {
           audio.play();
@@ -350,27 +629,53 @@
         }
       });
 
-      // Ahora reescribimos el HTML interno para inyectar la clase CSS correcta
       audio.addEventListener("play", () => {
-        playPauseBtn.innerHTML = '<span class="icon-pause">⏸</span>';
-        playPauseBtn.title = "Pausar";
+        document.getElementById("play-icon").innerHTML = pauseSvg;
+        widgetContainer.classList.add("is-playing");
       });
 
       audio.addEventListener("pause", () => {
-        playPauseBtn.innerHTML = '<span class="icon-play">▶</span>';
-        playPauseBtn.title = "Reproducir";
+        document.getElementById("play-icon").innerHTML = playSvg;
+        widgetContainer.classList.remove("is-playing");
       });
 
+      // VOLUMEN
+      volumeBtn.addEventListener("click", () => {
+        audio.muted = !audio.muted;
+        volumeIcon.innerHTML = audio.muted ? volumeMuteSvg : volumeHighSvg;
+        volumeBtn.classList.toggle("active", audio.muted);
+      });
+
+      volumeBar.addEventListener("input", () => {
+        audio.volume = volumeBar.value;
+        if (audio.volume === 0) {
+          audio.muted = true;
+          volumeIcon.innerHTML = volumeMuteSvg;
+        } else {
+          audio.muted = false;
+          volumeIcon.innerHTML = volumeHighSvg;
+          volumeBtn.classList.remove("active");
+        }
+      });
+
+      // BUCLE Y ALEATORIO
       loopBtn.addEventListener("click", () => {
         audio.loop = !audio.loop;
         loopBtn.classList.toggle("active", audio.loop);
       });
 
-      let isShuffle = false;
       shuffleBtn.addEventListener("click", () => {
         isShuffle = !isShuffle;
         shuffleBtn.classList.toggle("active", isShuffle);
       });
+
+      // BARRAS DE TIEMPO
+      const formatTime = (seconds) => {
+        if (isNaN(seconds)) return "0:00";
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      };
 
       audio.addEventListener("loadedmetadata", () => {
         progressBar.max = Math.floor(audio.duration);
@@ -384,11 +689,6 @@
 
       progressBar.addEventListener("input", () => {
         audio.currentTime = progressBar.value;
-        currentTimeEl.textContent = formatTime(progressBar.value);
-      });
-
-      volumeBar.addEventListener("input", () => {
-        audio.volume = volumeBar.value;
       });
     });
   </script>
