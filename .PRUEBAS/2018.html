@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Carta Interactiva</title>
+<style>
+    body {
+        font-family: 'Georgia', serif;
+        background-color: #fdf5e6; /* Color de fondo tipo papel viejo */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .carta {
+        background-color: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        max-width: 600px;
+        line-height: 1.8;
+        font-size: 1.1em;
+        color: #333;
+    }
+
+    /* Estilo para los espacios en blanco */
+    .espacio-blanco {
+        border: none;
+        border-bottom: 2px dashed #d9534f;
+        background: transparent;
+        font-family: 'Georgia', serif;
+        font-size: 1em;
+        color: #d9534f;
+        text-align: center;
+        outline: none;
+        width: 180px;
+    }
+
+    .espacio-blanco:focus {
+        border-bottom: 2px solid #c9302c;
+    }
+
+    .btn-revisar {
+        background-color: #d9534f;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin-top: 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1em;
+    }
+
+    .btn-revisar:hover {
+        background-color: #c9302c;
+    }
+
+    #mensaje-exito {
+        display: none;
+        color: #27ae60;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    
+    #mensaje-error {
+        display: none;
+        color: #c9302c;
+        margin-top: 15px;
+    }
+</style>
+</head>
+<body>
+
+<div class="carta">
+    <h2>Para Bárbara</h2>
+    <p>
+        Desde que esta aventura comenzó en el 2016, hemos coleccionado tantos momentos hermosos juntos. 
+        A veces, las palabras no me alcanzan, por eso dejo que la música hable por mí. Cada vez que suena 
+        <input type="text" id="cancion1" class="espacio-blanco" placeholder="Nombre de la canción"> 
+        me acuerdo de nosotros. 
+    </p>
+    <p>
+        Y como dice esa letra que tanto nos gusta: 
+        "<em><input type="text" id="letra1" class="espacio-blanco" placeholder="Completa la frase"></em>".
+    </p>
+    
+    <button class="btn-revisar" onclick="verificarRespuestas()">Leer final</button>
+    
+    <p id="mensaje-error">Mmm, alguna de las respuestas no es correcta. ¡Inténtalo de nuevo!</p>
+    <div id="mensaje-exito">
+        ¡Correcto! Te amo. Gracias por esta década juntos y por la hermosa familia que hemos formado.
+    </div>
+</div>
+
+<script>
+    function verificarRespuestas() {
+        // Obtenemos los valores y los pasamos a minúsculas para que sea más fácil comparar
+        // El trim() quita los espacios en blanco accidentales al principio o al final
+        let resp1 = document.getElementById("cancion1").value.toLowerCase().trim();
+        let resp2 = document.getElementById("letra1").value.toLowerCase().trim();
+
+        let msjExito = document.getElementById("mensaje-exito");
+        let msjError = document.getElementById("mensaje-error");
+
+        // AQUÍ PONES LAS RESPUESTAS CORRECTAS
+        // Usamos .includes() en la letra para no obligarla a escribir la frase con puntuación exacta
+        let cancionCorrecta = resp1 === "perfect"; 
+        let letraCorrecta = resp2.includes("darling just dive in");
+
+        if (cancionCorrecta && letraCorrecta) {
+            msjExito.style.display = "block";
+            msjError.style.display = "none";
+            
+            // Opcional: Aquí podrías reproducir la canción o redirigir a otra página
+        } else {
+            msjError.style.display = "block";
+            msjExito.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
