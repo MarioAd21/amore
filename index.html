@@ -1,18 +1,16 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>❤️ 21-11-2016</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
+
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <link rel="icon" href="https://i.pinimg.com/originals/38/e7/3a/38e73ab9ccd7da9649c2857f70e848b4.gif" type="image/gif">
 
     <link rel="stylesheet" href="css/style.css">
@@ -22,49 +20,234 @@
     <link rel="stylesheet" href="css/carrusel/carrusel.css">
     <link rel="stylesheet" href="css/carrusel/card.css">
     <link rel="stylesheet" href="css/galaxia/galaxia.css">
-    <link rel="stylesheet" href="css/galaxia/trivia.css">
+    <link rel="stylesheet" href="css/galaxia/Juegos/2016.css">
+    <link rel="stylesheet" href="css/galaxia/Juegos/2017.css">
     <link rel="stylesheet" href="css/galaxia/cometa.css">
+    <link rel="stylesheet" href="css/fusion.css">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    
 
     <style>
+        :root {
+            --color-fondo: #000000;
+            --color-primario: cadetblue;
+            --color-acento: #7FFFD4;
+            --color-texto: #E0E0E0;
+            --color-titulo: #B0C4DE;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100svh;
+            z-index: -1;
+            pointer-events: none;
+            background-color: #05050a;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(95, 158, 160, 0.25), transparent 60%),
+                radial-gradient(circle at 85% 30%, rgba(127, 255, 212, 0.15), transparent 60%);
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        .separador {
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--color-acento), transparent);
+            margin: 40px auto;
+        }
+
+        /* Overlay de Fusión (carta 3D transparente encima del carrusel) */
+        #modal-fusion {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(6px);
+            padding: 16px;
+        }
+
+        #modal-fusion.activo {
+            display: flex;
+        }
+
+        #modal-fusion .fusion-frame-wrap {
+            position: relative;
+            width: min(680px, 96vw);
+            height: min(700px, 92vh);
+            border-radius: 24px;
+            overflow: visible;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        #modal-fusion iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: transparent;
+        }
+
+        #btn-cerrar-fusion {
+            position: fixed;
+            top: 18px;
+            right: 22px;
+            z-index: 10000;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(20, 20, 20, 0.85);
+            color: #fff;
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
         }
     </style>
 </head>
 
 <body>
 
-    <section id="REPRODUCTOR">
-        <div id="contenedor-reproductor">
-            <div id="reproductor-mini" class="oculto">
-                <button id="btn-cerrar-repro" onclick="toggleReproductor()">❌</button>
-                <iframe width="560" height="315" src="https://www.youtube.com/embed/videoseries?si=vbr3BCFrNBh3BlDp&amp;list=PLZq8GshHEJGQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-            </div>
-            <button id="boton-musica" onclick="toggleReproductor()">🎵</button>
-        </div> 
-        <script src="javascript/reproductor.js"></script>
-    </section>
+    
+  <div class="widget-container" id="widget-container">
+    
+    <!-- Portada Giratoria al estar Minimizado -->
+    <button class="mini-album-btn" id="mini-album-btn" title="Mostrar reproductor">
+      <img id="mini-cover-img" src="img/1.jpg" alt="Portada mini">
+    </button>
 
-    <section id="TITULOS"> 
-            <h1>Feliz Aniversario Amore</h1>
-            <h2>Ya 10 años juntos, ¡cómo pasa el tiempo!</h2>
+    <!-- Reproductor 3D Compacto -->
+    <div class="scene">
+      <div class="player-body" id="player-container">
+        
+        <!-- Tapas de Regalo (Apertura Única) -->
+        <div class="door door-left" id="door-left">REG</div>
+        <div class="door door-right" id="door-right">ALO</div>
+
+        <!-- Display Interno -->
+        <div class="inner-content">
+          
+          <!-- Encabezado con Portada y Botón Minimizar -->
+          <div class="cover-header">
+            <img class="cover-bg" id="cover-bg" src="img/1.jpg" alt="Fondo">
+            <div class="cover-overlay"></div>
+            
+            <div class="song-details">
+              <img class="current-album-art" id="current-album-art" src="img/1.jpg" alt="Portada">
+              <div class="song-text">
+                <p class="song-title" id="song-title">1. Nuestra historia (2016)</p>
+                <p class="song-artist">Bárbara y yo - 10° Aniversario</p>
+              </div>
+              <button class="minimize-btn" id="minimize-btn" title="Minimizar">
+                <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Playlist -->
+          <div class="playlist-section">
+  <ul class="playlist" id="playlist"></ul>
+</div>
+
+
+          <!-- Controles Actualizados -->
+          <div class="controls-section">
+            <div class="botones-reproduccion">
+              <!-- Botón Aleatorio -->
+              <button id="shuffle-btn" class="control-btn" title="Aleatorio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>
+                </svg>
+              </button>
+
+              <!-- Botón Anterior -->
+              <button id="prev-btn" class="control-btn" title="Anterior">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+
+              <!-- Botón Play / Pausa -->
+              <button id="play-pause-btn" class="control-btn" title="Reproducir">
+                <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+
+              <!-- Botón Siguiente -->
+              <button id="next-btn" class="control-btn" title="Siguiente">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+
+              <!-- Botón Bucle -->
+              <button id="loop-btn" class="control-btn" title="Bucle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                </svg>
+              </button>
+
+              <!-- Botón Volumen -->
+              <button id="volume-btn" class="control-btn" title="Silenciar / Activar sonido">
+                <svg id="volume-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              </button>
+            </div>
+
+            <!-- Progreso de Canción -->
+            <div class="slider-group">
+              <div class="time-slider-container">
+                <span id="current-time" class="time-label">0:00</span>
+                <input type="range" id="progress-bar" value="0" min="0" step="1">
+                <span id="total-time" class="time-label">0:00</span>
+              </div>
+            </div>
+
+            <!-- Control Deslizante de Nivel de Volumen -->
+            <div class="slider-group">
+              <div class="time-slider-container">
+                <span class="time-label">-</span>
+                <input type="range" id="volume-bar" value="1" min="0" max="1" step="0.01">
+                <span class="time-label">+</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="javascript/reproductor.js"></script>
+  <audio id="audio-track" preload="metadata"></audio>
+
+
+
+    <section id="TITULOS">
+        <h1>Feliz Aniversario Amore</h1>
+        <h2>Ya 10 años juntos, ¡cómo pasa el tiempo!</h2>
     </section>
 
     <section id="CONTADOR">
-            <div class="contador-container" id="main-panel">
-                <h3 style="margin-top:0">Llevamos juntos:</h3>
-                <div id="reloj">Cargando nuestro tiempo...</div>
-            </div> 
-            <script src="javascript/contador.js"></script>
+        <div class="contador-container" id="main-panel">
+            <h3 style="margin-top:0">Llevamos juntos:</h3>
+            <div id="reloj">Cargando nuestro tiempo...</div>
+        </div>
+        <script src="javascript/contador.js"></script>
     </section>
 
-   <section id="INTRODUCCION">
+    <section id="INTRODUCCION">
         <p class="introduccion-amor">
             "Aquí empieza el viaje de nuestros primeros 10 años. Cada foto es un recuerdo de risas, aventuras y de todo lo que hemos construido juntos. Te amo por siempre."
         </p>
@@ -75,23 +258,21 @@
             Hola Bárbara, mi amor. Quisiera decirte primero ¡FELIZ ANIVERSARIO! Ya son 10 años juntos, ¡qué locura! Te amo mucho, pero mucho, mucho. Llevo trabajando en este proyecto desde enero, intentando avanzar cada vez que puedo, espero que te guste.
         </p>
         <h3>
-            ¿Qué pienso de ti? Pues pienso que eres una mujer grandiosa y muy hermosa. Te amo tanto que a veces no sé cómo expresar mi amor por ti, a tal punto que lo único que hago es abrazarte fuerte. 
-            Sé que a veces soy muy pegote o insistente, pero es que deberías tener mis ojos para que veas en realidad lo hermosa que eres; nunca me cansaré de decirte que te amo, te lo puedo decir en 100 idiomas diferentes. 
-            Aún me acuerdo cuando te conocí por primera vez, te encontré tan simpática y agradable que me hizo pensar "ojalá pudiera ser su pareja". Y es gracioso pensar que nuestra amistad solo 
-            durara un mes antes de volvernos casi inseparables, digo casi porque igual te saco algunas canas cuando te molesto o te hago enojar, pero es lo de menos, ¿cierto? sjsjsjjsjs. 
-            Sigo conservando tus cartas porque son muy especiales, las tengo ahora en mi mano en este momento cuando estoy escribiendo esto. No me vas a creer, pero igual tengo 
-            una boleta de cuando me acompañaste a comprar el Luffy que tengo en el estante, igual el Funko de The Flash y además tengo el que te regalé del profesor, fue el 12/09/2019 (si me preguntas el motivo 
-            de por qué te lo compré, no me acuerdo ajjaajaja). También conservo el pasaje de cuando nos acompañaste a <span class="palabra-magica" onclick="mostrarMensaje('Caburgua')">Caburgua</span> por primera vez que fue en el 2020, y cuando fuimos a ver Spiderman en 2019, y la película de Rápidos y Furiosos que fue nuestra primera cita. 
+            ¿Qué pienso de ti? Pues pienso que eres una mujer grandiosa y muy hermosa. Te amo tanto que a veces no sé cómo expresar mi amor por ti, a tal punto que lo único que hago es abrazarte fuerte.
+            Sé que a veces soy muy pegote o insistente, pero es que deberías tener mis ojos para que veas en realidad lo hermosa que eres; nunca me cansaré de decirte que te amo, te lo puedo decir en 100 idiomas diferentes.
+            Aún me acuerdo cuando te conocí por primera vez, te encontré tan simpática y agradable que me hizo pensar "ojalá pudiera ser su pareja". Y es gracioso pensar que nuestra amistad solo
+            durara un mes antes de volvernos casi inseparables, digo casi porque igual te saco algunas canas cuando te molesto o te hago enojar, pero es lo de menos, ¿cierto? sjsjsjjsjs.
+            Sigo conservando tus cartas porque son muy especiales, las tengo ahora en mi mano en este momento cuando estoy escribiendo esto. No me vas a creer, pero igual tengo
+            una boleta de cuando me acompañaste a comprar el Luffy que tengo en el estante, igual el Funko de The Flash y además tengo el que te regalé del profesor, fue el 12/09/2019 (si me preguntas el motivo
+            de por qué te lo compré, no me acuerdo ajjaajaja). También conservo el pasaje de cuando nos acompañaste a <span class="palabra-magica" onclick="mostrarMensaje('Caburgua')">Caburgua</span> por primera vez que fue en el 2020, y cuando fuimos a ver Spiderman en 2019, y la película de Rápidos y Furiosos que fue nuestra primera cita.
             Ya están medias borrosas las boletas, pero aún las conservo y me acompañan a todo lugar en mi mochila. Pero lo más importante son las cartas, las 12 cartas que llevo a todo lugar ajsjajsjas.
             Las voy a estar leyendo para que las recuerdes conmigo, ¿entonces empezamos?
         </h3>
-        
-        
 
         <h3>
-            Al final me grabé para que vieras mi reacción, pero igual no quise grabarme antes porque los videos pesan demasiado y pueden tumbar el código, te pido perdón amor. Esas son todas las cartas 
-            que me has dado durante estos 10 años, siempre las cuidaré, sean buenas o malas, dolorosas o no, porque tienen tu cariño y esfuerzo. En cambio yo, mis manualidades no son muy buenas y mi 
-            ortografía es del orto literal ajajajaja, pero siempre haré lo posible para darte algo que te guste y te haga feliz. Esta página seguirá subida y podrás revisarla todas las veces que quieras 
+            Al final me grabé para que vieras mi reacción, pero igual no quise grabarme antes porque los videos pesan demasiado y pueden tumbar el código, te pido perdón amor. Esas son todas las cartas
+            que me has dado durante estos 10 años, siempre las cuidaré, sean buenas o malas, dolorosas o no, porque tienen tu cariño y esfuerzo. En cambio yo, mis manualidades no son muy buenas y mi
+            ortografía es del orto literal ajajajaja, pero siempre haré lo posible para darte algo que te guste y te haga feliz. Esta página seguirá subida y podrás revisarla todas las veces que quieras
             mi vida, te amo mucho, tú eres mi mundo, mi todo. Los quiero tanto a ti como a nuestro hijo, eres especial, espero que te quede claro, y si no, te lo explico con este poema:
         </h3>
 
@@ -134,111 +315,148 @@
         </p>
 
         <script src="javascript/mensajes.js"></script>
-
     </section>
 
     <section id="CARRUSEL">
-        <h2 style="margin-top: 20px; text-align: center;">El Carrusel del Recuerdo</h2>
-        <p style="font-size: 0.9rem; color: #888; text-align: center; margin: 5px auto;">(Desliza o usa la rueda del mouse para navegar)</p>
-        
-        <div class="escena-stack" id="contenedor"></div>
-
-        <div id="modal-foto" class="modal-oculto" onclick="closePhotoModal()">
-            <div class="modal-contenedor-arte">
-                <div id="polvo-estelar"></div>
-                <div class="marco-arte-gloria">
-                    <img id="img-modal" src="" alt="Recuerdo">
-                </div>
-                <div id="marco-mensaje-flotante">
-                    <p id="texto-mensaje"></p>
-                </div>
-            </div>
+        <div class="header-carrusel">
+            <h2>El Carrusel del Recuerdo</h2>
+            <p>(Desliza o usa la rueda del mouse para navegar · Haz clic para abrir la imagen del medio)</p>
         </div>
+        <div id="contenedor" class="escena-stack"></div>
+
         <script src="javascript/carrusel/cards.js"></script>
         <script src="javascript/carrusel/carrusel.js"></script>
     </section>
 
+    <h1 style="text-align: center; color: white; padding: 20px; font-size: 1.2rem; z-index: 10;">
+        Esta galaxia se encuentra como yo antes de conocerte, si quieres darle vida y color tendrás que responder en cada planeta las trivias que dejé
+    </h1>
 
-<h1> Esta galaxia Se encuentra como yo antes de conocerte, si quieres darle vida y color tendras que responder en cada planeta las trivias que deje</h1>
-    
-<div class="separador"></div>
+    <div class="separador"></div>
 
     <section id="GALAXIA">
-
         <div class="galaxybody">
             <div id="cometa"></div>
             <div id="universo">
-                <div id="corazon-central">❤️</div> 
+                <div id="corazon-central">❤️</div>
             </div>
 
             <div id="contenedor-trivia" style="display:none;">
-
-                <!-- ahora sí cierra -->
-                <button
-                id="btn-cerrar-trivia"
-                onclick="cerrarTrivia()">
-                ×
-                </button>
-
-                <h2 id="trivia-titulo">
-                    Cargando...
-                </h2>
-
-                <p id="trivia-pregunta">
-                    Preparando preguntas...
-                </p>
-
+                <button id="btn-cerrar-trivia" onclick="cerrarTrivia()">×</button>
+                <h2 id="trivia-titulo">Cargando...</h2>
+                <p id="trivia-pregunta">Preparando preguntas...</p>
                 <div id="trivia-opciones"></div>
-
             </div>
 
             <div id="modal-cometa">
-
-                <h3 style="color:var(--color-primario);">
-                    ✨ Susurro del Espacio ✨
-                </h3>
-
+                <h3 style="color:var(--color-primario);">✨ Susurro del Espacio ✨</h3>
                 <p id="texto-cometa"></p>
-
-                <button
-                class="boton-opcion"
-                onclick="closeCometModal()">
-                Cerrar
-                </button>
-
+                <button class="boton-opcion" onclick="closeCometModal()">Cerrar</button>
             </div>
-
         </div>
 
-
-        <script src="javascript//galaxia/trivias.js"></script>
+        <script src="javascript/galaxia/Juegos/2016.js"></script>
+        <script src="javascript/galaxia/Juegos/2017.js"></script>
         <script src="javascript/galaxia/galaxia.js"></script>
         <script src="javascript/galaxia/cometa.js"></script>
     </section>
 
-<div class="separador"></div>
+    <!-- Modal de Fusión (abre fusion.html con la foto central actual) -->
+    <div id="modal-fusion" aria-hidden="true">
+        <button id="btn-cerrar-fusion" type="button" title="Cerrar (Esc)">×</button>
+        <div class="fusion-frame-wrap">
+            <iframe id="iframe-fusion" title="Carta 3D" allowtransparency="true"></iframe>
+        </div>
+    </div>
 
+    <div class="separador"></div>
+
+    <script>
+        (function () {
+            const ARCHIVO_FUSION = 'fusion.html'; // Cambia a 'fusion%20con%20frase.html' si mantienes ese nombre
+            const modalFusion = document.getElementById('modal-fusion');
+            const iframeFusion = document.getElementById('iframe-fusion');
+            const btnCerrarFusion = document.getElementById('btn-cerrar-fusion');
+            const contenedorCarrusel = document.getElementById('contenedor');
+
+            function obtenerImagenCentral() {
+                if (Array.isArray(window.cardElements) && typeof window.currentIndex === 'number') {
+                    const el = window.cardElements[window.currentIndex];
+                    if (el) {
+                        return {
+                            img: el.currentSrc || el.src,
+                            alt: el.alt || '',
+                            index: window.currentIndex + 1
+                        };
+                    }
+                }
+
+                const centro = contenedorCarrusel ? contenedorCarrusel.querySelector('.pos-centro') : null;
+                if (centro) {
+                    const imgEl = centro.tagName === 'IMG' ? centro : centro.querySelector('img');
+                    if (imgEl) {
+                        return {
+                            img: imgEl.currentSrc || imgEl.src,
+                            alt: imgEl.alt || centro.dataset.mensaje || '',
+                            index: Number(centro.dataset.index) || 1
+                        };
+                    }
+                }
+
+                return null;
+            }
+
+            function abrirFusionModal() {
+                const data = obtenerImagenCentral();
+                if (!data || !data.img) return;
+
+                const backSrc = `https://picsum.photos/300/300?random=${data.index + 100}`;
+                const payload = { img: data.img, back: backSrc, alt: data.alt };
+
+                try {
+                    localStorage.setItem('fusionCardData', JSON.stringify(payload));
+                } catch (_) {}
+
+                const params = new URLSearchParams(payload);
+                iframeFusion.src = `${ARCHIVO_FUSION}?${params.toString()}`;
+                modalFusion.classList.add('activo');
+                modalFusion.setAttribute('aria-hidden', 'false');
+            }
+
+            function cerrarFusionModal() {
+                modalFusion.classList.remove('activo');
+                modalFusion.setAttribute('aria-hidden', 'true');
+                iframeFusion.src = '';
+            }
+
+            if (contenedorCarrusel) {
+                contenedorCarrusel.addEventListener('click', (e) => {
+                    if (window.didDrag) return;
+                    if (e.target.closest('.foto-card') || e.target === contenedorCarrusel) {
+                        abrirFusionModal();
+                    }
+                });
+            }
+
+            btnCerrarFusion?.addEventListener('click', cerrarFusionModal);
+            modalFusion?.addEventListener('click', (e) => {
+                if (e.target === modalFusion) cerrarFusionModal();
+            });
+
+            window.addEventListener('message', (e) => {
+                if (e.data === 'cerrar-fusion' && modalFusion.classList.contains('activo')) {
+                    cerrarFusionModal();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalFusion.classList.contains('activo')) {
+                    cerrarFusionModal();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
-<!-- 
-PUNTOS A TOMAR
-1.- TRANSICIONES CON MENSAJES OCULTOS AL HACER CLICKS
-2.- En algunas imagenes que al hace click o pasar el mouse tenga mensajitos
-3.- corregir los cometas - Precarga de imágenes - 
-4.- cuestionario donde deba respondera 10 preguntas de cada año y que cada respuesta correcta rellene una barra y al final de esa barra de un premio o algo - la fallar sale un capoo triste en cada pregunta
-5.- que cada año haga una funcion diferente no se que el 2016 tenga un custionario - 2017 un karaoke - 2018...... y asi sucesibamente
-6.- Linea de tiempo con cada año
-
-
-1. Palabras "Mágicas" en la Carta (Toque Revelador)
-2. Fotos Interactivas en el Carrusel (La Cara B) que al abrir salte una animacion girandola y que alafrente se fea la foto y al voltear un mensaje
-3. "Polvo de Estrellas" o Corazones Escondidos en la Galaxia con mensajito a parte del cometa
-
-
-
-
--->
-
-
 

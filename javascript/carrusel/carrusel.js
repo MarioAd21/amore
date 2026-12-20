@@ -1,111 +1,58 @@
-// --- 1. VARIABLES DE CONTROL GLOBALES ---
-// (Ya no declaramos mensajesAmor aquí porque viene de cards.js)
+const mensajesAmor = typeof window.mensajesAmor !== 'undefined'
+    ? window.mensajesAmor
+    : ["Te amo", "Recuerdo inolvidable", "Siempre juntos"];
+
 let currentIndex = 0;
 let touchStartX = 0;
 let canRotate = true;
-let isCarouselPaused = false; 
-const rotationCooldown = 800;      
-const touchSensitivity = 80;  
-let isTabActive = true; 
+let isCarouselPaused = false;
+let isTabActive = true;
 
-// --- 2. GENERACIÓN DE LA GALERÍA ---
-const memoryGallery = [];
-// Usamos mensajesAmor que ya fue cargado por cards.js
-for (let i = 1; i <= 50; i++) {
-    const msjAleatorio = mensajesAmor[Math.floor(Math.random() * mensajesAmor.length)];
-    memoryGallery.push({ 
-        url: 'https://picsum.photos/220/340?random=' + i, 
-        msj: msjAleatorio 
-    });
-}
-const totalMemories = memoryGallery.length; 
+let autoRotateTimer;
 
-// --- 3. DETECCIÓN DE CAMBIO DE PESTAÑA ---
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-        isTabActive = false; 
-    } else {
-        isTabActive = true;  
-        updateFanLayout();   
-    }
-});
+const rotationCooldown = 800;
+const touchSensitivity = 80;
+const totalMemories = 61;
+const EXTENSIONES_IMG = ['jpg', 'jpeg', 'png', 'webp'];
 
-// --- 4. FUNCIÓN PRINCIPAL DE ROTACIÓN ---
-function initCarousel() {
-    const container = document.getElementById('contenedor');
-    if (!container) return;
-    
-    memoryGallery.forEach((memory, i) => {
+const container = document.getElementById('contenedor');
+const cardElements = [];
+
+function initGallery() {
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 1; i <= totalMemories; i++) {
+        const msjAleatorio = mensajesAmor[Math.floor(Math.random() * mensajesAmor.length)];
         const img = document.createElement('img');
-        img.src = memory.url;
+
+        let extIndex = 0;
+        img.dataset.index = String(i);
+        img.src = `img/${i}.${EXTENSIONES_IMG[extIndex]}`;
         img.className = 'foto-card oculta';
-        img.id = 'img-' + i;
-        img.onclick = (e) => { 
-            e.stopPropagation(); 
-            if(img.classList.contains('pos-centro')) {
-                // openPhotoModal ahora es llamado desde cards.js
-                openPhotoModal(memory.url, memory.msj); 
+        img.alt = msjAleatorio;
+        img.loading = 'lazy';
+
+        img.onerror = function () {
+            extIndex++;
+            if (extIndex < EXTENSIONES_IMG.length) {
+                this.src = `img/${i}.${EXTENSIONES_IMG[extIndex]}`;
+            } else {
+                this.onerror = null;
+                this.src = 'img/1.jpg';
             }
         };
-        container.appendChild(img);
-    });
 
-    updateFanLayout();
+        cardElements.push(img);
+        fragment.appendChild(img);
+    }
 
-    // Controles de Ratón
-    container.addEventListener('wheel', (e) => {
-        const triviaModal = document.getElementById('contenedor-trivia');
-        if (triviaModal && triviaModal.style.display === 'block') return;
-
-        e.preventDefault(); 
-        if (!canRotate) return;
-
-        if (Math.abs(e.deltaY) > 10) { 
-            canRotate = false;
-            currentIndex = (currentIndex + (e.deltaY > 0 ? -1 : 1) + totalMemories) % totalMemories;
-            updateFanLayout();
-            setTimeout(() => { canRotate = true; }, rotationCooldown);
-        }
-    }, { passive: false });
-
-    // Controles Táctiles
-    container.addEventListener('touchstart', (e) => {
-        touchStartX = e.touches[0].clientX;
-    });
-    
-    container.addEventListener('touchmove', (e) => {
-        const triviaModal = document.getElementById('contenedor-trivia');
-        if (triviaModal && triviaModal.style.display === 'block') return;
-
-        if (!canRotate) return;
-        const diffX = touchStartX - e.touches[0].clientX;
-        
-        if (Math.abs(diffX) > touchSensitivity) {
-            canRotate = false; 
-            currentIndex = (currentIndex + (diffX > 0 ? -1 : 1) + totalMemories) % totalMemories;
-            updateFanLayout();
-        }
-    });
-
-    container.addEventListener('touchend', () => {
-        setTimeout(() => { canRotate = true; }, 300);
-    });
-
-    // Giro Automático
-    setInterval(() => { 
-        const triviaModal = document.getElementById('contenedor-trivia');
-        const isTriviaOpen = triviaModal && triviaModal.style.display === 'block';
-
-        if(canRotate && !isCarouselPaused && !isTriviaOpen && isTabActive) { 
-            currentIndex = (currentIndex + 1) % totalMemories; 
-            updateFanLayout(); 
-        } 
-    }, 4000); 
+    container.appendChild(fragment);
+    window.cardElements = cardElements;
 }
 
+
 function updateFanLayout() {
-    const cards = document.querySelectorAll('.foto-card');
-    cards.forEach(card => { 
+    cardElements.forEach(card => { 
         card.className = 'foto-card oculta'; 
         card.style.zIndex = "0"; 
     });
@@ -123,12 +70,129 @@ function updateFanLayout() {
     ];
     
     layoutMap.forEach(item => {
-        const element = document.getElementById('img-' + item.idx);
+        const element = cardElements[item.idx];
         if (element) { 
-            element.className = 'foto-card ' + item.className; 
+            element.className = `foto-card ${item.className}`; 
             element.style.zIndex = item.z; 
         }
     });
 }
 
-document.addEventListener('DOMContentLoaded', initCarousel);
+initGallery();
+updateFanLayout();
+
+function iniciarTemporizador() {
+    autoRotateTimer = setInterval(() => { 
+        if(canRotate && !isCarouselPaused && isTabActive) { 
+            currentIndex = (currentIndex + 1) % totalMemories; 
+            updateFanLayout(); 
+        } 
+    }, 4000); 
+}
+
+function resetearTemporizador() {
+    clearInterval(autoRotateTimer);
+    iniciarTemporizador();          
+}
+
+document.addEventListener("visibilitychange", () => {
+    isTabActive = !document.hidden;
+    if (isTabActive) updateFanLayout();
+});
+
+container.addEventListener('wheel', (e) => {
+    e.preventDefault(); 
+    if (!canRotate) return;
+    if (Math.abs(e.deltaY) > 10) { 
+        canRotate = false;
+        currentIndex = (currentIndex + (e.deltaY > 0 ? -1 : 1) + totalMemories) % totalMemories;
+        updateFanLayout();
+        resetearTemporizador(); 
+        setTimeout(() => { canRotate = true; }, rotationCooldown);
+    }
+}, { passive: false });
+
+container.addEventListener('touchstart', (e) => { 
+    touchStartX = e.touches[0].clientX; 
+}, { passive: true });
+
+container.addEventListener('touchmove', (e) => {
+    if (!canRotate) return;
+    const diffX = touchStartX - e.touches[0].clientX;
+    if (Math.abs(diffX) > touchSensitivity) {
+        canRotate = false; 
+        currentIndex = (currentIndex + (diffX > 0 ? -1 : 1) + totalMemories) % totalMemories;
+        updateFanLayout();
+        resetearTemporizador(); 
+    }
+}, { passive: true });
+
+container.addEventListener('touchend', () => { 
+    setTimeout(() => { canRotate = true; }, 300); 
+});
+
+// Evento de click para interactuar con las fotos
+container.addEventListener('click', (e) => {
+    const carta = e.target;
+    
+    if (!carta.classList.contains('foto-card')) return;
+
+    if (carta.classList.contains('pos-centro')) {
+        const imagenSeleccionada = carta.src;
+        const textoSeleccionado = carta.alt;
+        
+        if (typeof abrirCarta === 'function') {
+            abrirCarta(imagenSeleccionada, textoSeleccionado);
+        }
+    } 
+    else {
+        if (!canRotate) return; 
+        
+        let pasos = 0;
+        if (carta.classList.contains('pos-d1')) pasos = 1;
+        else if (carta.classList.contains('pos-d2')) pasos = 2;
+        else if (carta.classList.contains('pos-d3')) pasos = 3;
+        else if (carta.classList.contains('pos-i1')) pasos = -1;
+        else if (carta.classList.contains('pos-i2')) pasos = -2;
+        else if (carta.classList.contains('pos-i3')) pasos = -3;
+
+        if (pasos !== 0) {
+            canRotate = false;
+            resetearTemporizador(); 
+            
+            const direccion = pasos > 0 ? 1 : -1;
+            let pasosFaltantes = Math.abs(pasos);
+            
+            const esSaltoLargo = pasosFaltantes > 1;
+            
+            // 1. AUMENTAMOS EL TIEMPO A 450ms PARA UN GIRO MÁS SUAVE Y ELEGANTE
+            const tiempoPorPaso = esSaltoLargo ? 450 : 0; 
+            
+            if (esSaltoLargo) {
+                // 2. USAMOS 'linear' PARA QUE LA VELOCIDAD SEA CONSTANTE (COMO UNA RUEDA REAL)
+                cardElements.forEach(card => card.style.transition = `all ${tiempoPorPaso}ms linear`);
+            }
+            
+            function girarPasoAPaso() {
+                currentIndex = (currentIndex + direccion + totalMemories) % totalMemories;
+                updateFanLayout();
+                pasosFaltantes--;
+                
+                if (pasosFaltantes > 0) {
+                    setTimeout(girarPasoAPaso, tiempoPorPaso);
+                } else {
+                    setTimeout(() => { 
+                        if (esSaltoLargo) {
+                            // Le devolvemos el control al CSS original (0.8s) al terminar
+                            cardElements.forEach(card => card.style.transition = '');
+                        }
+                        canRotate = true; 
+                    }, esSaltoLargo ? tiempoPorPaso : rotationCooldown);
+                }
+            }
+            
+            girarPasoAPaso();
+        }
+    }
+});
+iniciarTemporizador();

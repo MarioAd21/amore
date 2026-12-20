@@ -13,14 +13,22 @@ if (cometEl) {
     
     const atraparCometa = (e) => {
         e.preventDefault(); 
-        cometEl.style.display = "none";
+        
+        // 🚀 MEJORA: Hacemos que se desvanezca suavemente al ser atrapado en vez de cortarlo de golpe
+        cometEl.classList.add("cometa-oculto");
         cometEl.style.pointerEvents = "none"; 
+
+        setTimeout(() => {
+            cometEl.style.display = "none";
+            cometEl.classList.remove("cometa-oculto"); // Lo reseteamos para el próximo vuelo
+        }, 800); // 800ms es lo que dura la transición en CSS
 
         const mensajeElegido = whispers[Math.floor(Math.random() * whispers.length)];
 
-        if (!misSusurros.includes(mensajeElegido)) {
-            misSusurros.push(mensajeElegido);
-            localStorage.setItem('misSusurros', JSON.stringify(misSusurros));
+        // Usamos window.misSusurros para mantener coherencia con galaxia.js
+        if (!window.misSusurros.includes(mensajeElegido)) {
+            window.misSusurros.push(mensajeElegido);
+            localStorage.setItem('misSusurros', JSON.stringify(window.misSusurros));
         }
 
         Swal.fire({
@@ -39,9 +47,6 @@ if (cometEl) {
 }
 
 function launchComet(){
-    const trivia = document.getElementById("contenedor-trivia");
-    if (trivia && trivia.style.display === "block") return; 
-    if (document.querySelector('.swal2-container')) return;
     const galaxySection = document.querySelector(".galaxybody");
     if(!galaxySection || !cometEl) return;
 
@@ -62,79 +67,31 @@ function launchComet(){
     cometEl.style.pointerEvents = "auto";
     cometEl.style.left = `${startX}px`;
     cometEl.style.top = `${startY}px`;
+    cometEl.style.willChange = 'transform, opacity';
 
     const animation = cometEl.animate(
       [
-       { transform: `translate3d(0,0,0) rotate(${angle}deg)`, opacity: 0, filter: 'drop-shadow(0 0 5px #fff)' },
-       { opacity: 1, offset: 0.1, filter: 'drop-shadow(0 0 15px #e0f7fa)' },
-       { opacity: 1, offset: 0.9, filter: 'drop-shadow(0 0 15px #e0f7fa)' },
+       { transform: `translate3d(0,0,0) rotate(${angle}deg)`, opacity: 0 },
+       { opacity: 1, offset: 0.1 },
+       { opacity: 1, offset: 0.9 },
        { transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${angle}deg)`, opacity: 0 }
       ],
       { duration: Math.random() * 6000 + 14000, easing: "linear" }
     );
 
-    const relojPartculas = setInterval(() => {
-        if (cometEl.style.display === "none") {
-            clearInterval(relojPartculas);
-            return;
-        }
-
-        const rectComet = cometEl.getBoundingClientRect();
-        const rectUniverse = universeContainer.getBoundingClientRect();
-
-        const x = rectComet.left - rectUniverse.left + (rectComet.width / 2);
-        const y = rectComet.top - rectUniverse.top + (rectComet.height / 2);
-
-        spawnCometParticle(x, y);
-    }, 90);
-
     animation.onfinish = () => { 
         cometEl.style.display = "none"; 
-        clearInterval(relojPartculas);
     };
 }
 
-function spawnCometParticle(x, y) {
-    const particula = document.createElement("div");
-    particula.className = "cometa-particula";
-    
-    // 👇 AGREGA ESTA LÍNEA 👇
-    particula.style.position = "absolute"; 
-    
-    const dispersiónX = (Math.random() - 0.5) * 12;
-    const dispersiónY = (Math.random() - 0.5) * 12;
-    
-    particula.style.left = `${x + dispersiónX}px`;
-    particula.style.top = `${y + dispersiónY}px`;
-    
-    const tamano = Math.random() * 4 + 1; 
-    particula.style.width = `${tamano}px`;
-    particula.style.height = `${tamano}px`;
-    
-    const colores = ["#ffffff", "#e0f7fa", "#87ceeb", "#5f9ea0"];
-    particula.style.background = colores[Math.floor(Math.random() * colores.length)];
-    particula.style.borderRadius = "50%";
-    particula.style.boxShadow = `0 0 ${tamano}px ${particula.style.background}`;
-    particula.style.transition = "all 0.8s ease-out"; 
-
-    universeContainer.appendChild(particula);
-    
-    requestAnimationFrame(() => {
-        particula.style.opacity = "0";
-        particula.style.transform = "scale(0.2)";
-    });
-
-    setTimeout(() => { particula.remove(); }, 800);
-}
-
 launchComet();
-setInterval(launchComet,35000);
+setInterval(launchComet, 35000);
 
-if (solEl) {
-    solEl.style.cursor = "pointer";
-    solEl.onclick = () => {
-        const listaHtml = misSusurros.length > 0 
-            ? misSusurros.map(m => `<li>${m}</li>`).join('') 
+if (window.solEl) {
+    window.solEl.style.cursor = "pointer";
+    window.solEl.onclick = () => {
+        const listaHtml = window.misSusurros.length > 0 
+            ? window.misSusurros.map(m => `<li>${m}</li>`).join('') 
             : "<li>Aún no has atrapado ningún susurro con el cometa...</li>";
 
         Swal.fire({
